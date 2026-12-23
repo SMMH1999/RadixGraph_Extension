@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 project(ForwardStar)
+option(RG_REPEAT_EXPERIMENT "Single-thread latest-state experiment" OFF)
+if(RG_REPEAT_EXPERIMENT)
+    add_compile_definitions(RG_REPEAT_EXPERIMENT)
+endif
 
 # ---------------------------
 # Basic C++ setup
@@ -200,4 +204,8 @@ if(EXISTS "${UNODB_PATH}/CMakeLists.txt")
     endif()
 else()
     message(STATUS "UnoDB not found — building without UnoDB")
+endif()
+if(RG_REPEAT_EXPERIMENT)
+    target_link_libraries(RG PUBLIC TBB::tbb OpenMP::OpenMP_CXX Threads::Threads)
+    target_compile_definitions(RG PUBLIC RG_REPEAT_EXPERIMENT)
 endif()

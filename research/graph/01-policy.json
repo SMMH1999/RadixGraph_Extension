@@ -1,0 +1,5 @@
+{"nodes":[
+{"id":"impl_repeat","label":"RepeatPolicy adaptive fold","source_file":"src/repeat_policy.h","source_location":"append"},
+{"id":"impl_window","label":"Closed window state","source_file":"src/utils.h","source_location":"WeightedEdgeArray"},
+{"id":"impl_limits","label":"Single writer latest state","source_file":"docs/research/implementation.fa.md","source_location":"scope"}],
+"edges":[["trial_Bw_Graph","inspired","impl_repeat"],["trial_LSMGraph","inspired","impl_repeat"],["src_radixgraph_radixgraph_insert","invokes_optional","impl_repeat"],["src_radixgraph_radixgraph_getneighbours","records_read","impl_window"],["impl_repeat","uses","impl_window"],["impl_repeat","requires","impl_limits"],["impl_repeat","precedes_overflow","src_radixgraph_radixgraph_logcompaction"]]}

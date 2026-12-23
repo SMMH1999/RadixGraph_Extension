@@ -55,6 +55,9 @@ bool RadixGraph::Insert(Vertex* src, int des, float weight, int delta_deg) {
     next->deg.fetch_add(delta_deg);
     next->edge[i] = {weight, des};
     next->physical_size.fetch_add(1);
+    #ifdef RG_REPEAT_EXPERIMENT
+    repeat.append(*next, num_threads, *bitmap[0]);
+    #endif
     return true;
 }
 
@@ -136,6 +139,9 @@ bool RadixGraph::GetNeighbours(Vertex* src, std::vector<WeightedEdge> &neighbour
         next->threads_read++;
         src->mtx.clear();
     }
+    #ifdef RG_REPEAT_EXPERIMENT
+    repeat.read(*next, timestamp);
+    #endif
     int cnt = next->physical_size.load();
     if (cnt > next->snapshot_deg.load()) {
         // Full neighbor list
@@ -238,6 +244,9 @@ WeightedEdgeArray* RadixGraph::LogCompaction(WeightedEdgeArray* old_arr, Weighte
             bitmap[thread_id]->clear_bit(old_arr->edge[i].idx);
         }
     }
+    #ifdef RG_REPEAT_EXPERIMENT
+    if (repeat.instrument) { ++repeat.merges; repeat.outputs += num; }
+    #endif
     new_arr->size.store(num);
     new_arr->snapshot_deg.store(num);
     new_arr->deg.store(num);

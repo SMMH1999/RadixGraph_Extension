@@ -30,12 +30,18 @@
     #include "vertex_array.h"
 #endif
 
+#ifdef RG_REPEAT_EXPERIMENT
+#include "repeat_policy.h"
+#endif
 class RadixGraph {
     private:
         bool Insert(Vertex* src, int des, float weight, int delta_deg);
         WeightedEdgeArray* LogCompaction(WeightedEdgeArray* old_arr, WeightedEdgeArray* new_arr);
     public:
         static thread_local int thread_id_local;
+        #ifdef RG_REPEAT_EXPERIMENT
+        RepeatPolicy repeat;
+        #endif
 
         #if USE_SORT
             SORT* vertex_index = nullptr;

@@ -3,6 +3,20 @@ import json, sys
 from pathlib import Path
 out = Path(__file__).resolve().parent / 'graphify-out'
 dest = out / 'knowledge.json'
+def overlay(graph):
+    known = {n['id'] for n in graph['nodes']}
+    for path in sorted((out.parent/'research/graph').glob('*.json')):
+        layer = json.loads(path.read_text())
+        for node in layer['nodes']:
+            if node['id'] not in known:
+                graph['nodes'].append(node)
+                known.add(node['id'])
+        for a,relation,b in layer['edges']:
+            if not {a,b} <= known:
+                raise ValueError((path, a, b))
+            edge = dict(source=a,target=b,relation=relation,confidence='MANUAL')
+            if edge not in graph['links']:
+                graph['links'].append(edge)
 if sys.argv[1:] == ['--build']:
     g = json.loads((out/'graph.json').read_text())
     ids = {n['id'] for n in g['nodes']}
@@ -55,10 +69,12 @@ if sys.argv[1:] == ['--build']:
     link('trial_Bw_Graph','trial_LSMGraph','combine_for_replay')
     chart.extend(['  trial_Bw_Graph -.-> trial_LSMGraph','```',''])
     (out.parent/'docs/research/paper-map.md').write_text('\n'.join(chart))
+    overlay(g)
     dest.write_text(json.dumps(g,ensure_ascii=False))
     print(len(g['nodes']),len(g['links']))
     sys.exit()
 g=json.loads(dest.read_text())
+overlay(g)
 nodes={n['id']:n for n in g['nodes']}
 q=' '.join(sys.argv[1:]).lower()
 matches=[k for k,n in nodes.items() if q in n['label'].lower() or q==k]

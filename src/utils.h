@@ -174,6 +174,11 @@ struct WeightedEdge {
     - threads_get_neighbor: how many threads are currently reading this edge array;
     - threads_analytical: how many analytical threads are currently reading this edge array (for analytical queries). */
 class WeightedEdgeArray {
+#ifdef RG_REPEAT_EXPERIMENT
+    public:
+      int pending_changes = 0, cold_windows = 0;
+      bool read_in_window = false, fold_enabled = false;
+#endif
     public:
       std::atomic<int> size = 0, cap = 0, physical_size = 0; // Size and capacity of the array; physical size (<= size) is the number of written edges
       WeightedEdge* edge = nullptr;
