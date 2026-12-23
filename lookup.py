@@ -62,7 +62,7 @@ g=json.loads(dest.read_text())
 nodes={n['id']:n for n in g['nodes']}
 q=' '.join(sys.argv[1:]).lower()
 matches=[k for k,n in nodes.items() if q in n['label'].lower() or q==k]
-matches.sort(key=lambda k:nodes[k]['label'].lower().strip('.()')!=q)
+matches.sort(key=lambda k:(not k.startswith('pdf_'),nodes[k]['label'].lower().strip('.()')!=q))
 for k in matches[:2]:
     n=nodes[k]
     print(n['label'],n.get('source_file'),n.get('source_location'))
