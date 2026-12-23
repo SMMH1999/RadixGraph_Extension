@@ -1,32 +1,34 @@
 # راهنمای پژوهش و گراف RadixGraph
 
-نسخهٔ بررسی‌شده [02d7255](https://github.com/SMMH1999/RadixGraph_Extension/tree/02d7255) و [مقاله](https://arxiv.org/abs/2601.01444) موجود در articles مبنا هستند. اعداد از مقاله‌اند. در این بررسی بنچمارک اجرا نشده و تازگی ایده‌ها در مقایسه با آثار بعدی هنوز ارزیابی نشده است.
+[خانه](README.fa.md) · [مسیر فعال](docs/research/repeat-aware.fa.md) · [گراف مقاله‌ها](docs/research/paper-map.md)
+
+گراف دانش، کد و شش متن کامل را به آزمایش‌های پیشنهادی وصل می‌کند. بخش شواهد پایین این صفحه به بررسی اولیهٔ RadixGraph اختصاص دارد.
 
 ## استفاده با متن کم
 
 در ریشهٔ ریپو اجرا کنید. جست‌وجو فقط به پایتون و فایل knowledge.json نیاز دارد.
 
 ```bash
-python lookup.py Delete-heavy
-python lookup.py LogCompaction
-python lookup.py MVCC
-python lookup.py Multi-vertex
+python3 lookup.py Delete-heavy
+python3 lookup.py LogCompaction
+python3 lookup.py MVCC
+python3 lookup.py Multi-vertex
 ```
 
 خروجی حداکثر دو گره و ده رابطه برای هر گره نشان می‌دهد. ابتدا نام مفهوم و سپس تابع را جست‌وجو کنید. فقط خطوط مرتبط کد را بخوانید. برای نمونه Insert در src/radixgraph.cpp:33 و CreateSnapshots در خط 303 هر دو LogCompaction را فراخوانی می‌کنند. تغییر سیاست ظرفیت باید هر دو مسیر را پوشش دهد.
 
-graph.html نمای تعاملی کد است و برای بارگذاری vis-network به اینترنت نیاز دارد. graph.json دادهٔ Graphify و knowledge.json نسخهٔ تکمیل‌شده با پنج مفهوم منتخب مقاله است. MANUAL یعنی ارتباط موضوعی بررسی‌شده، حتی برای قابلیتی که هنوز پیاده نشده است. INFERRED استنباط ابزار است و باید در کد کنترل شود. EXTRACTED حاصل استخراج ایستا است. در src/GAPBS ابزار برای bfs.h، cc_sv.h و pr_spmv.h خطای تجزیه گزارش کرد و از benchmark.h و tc.h هم نمادی نگرفت. در این بخش مستقیماً سراغ هدرها بروید.
+graph.html نمای تعاملی کد است و برای بارگذاری vis-network به اینترنت نیاز دارد. graph.json دادهٔ Graphify و knowledge.json نسخهٔ تکمیل‌شده با پنج مفهوم پایه و مسیرهای شش مقاله است. MANUAL یعنی ارتباط موضوعی بررسی‌شده، حتی برای قابلیتی که هنوز پیاده نشده است. INFERRED استنباط ابزار است و باید در کد کنترل شود. EXTRACTED حاصل استخراج ایستا است. در src/GAPBS ابزار برای bfs.h، cc_sv.h و pr_spmv.h خطای تجزیه گزارش کرد و از benchmark.h و tc.h هم نمادی نگرفت. در این بخش مستقیماً سراغ هدرها بروید.
 
 ## بازسازی پس از تغییر
 
-در محیط فعلی دستور فعال‌سازی کافی است. در محیط تازه ابتدا دو خط کامنت‌شده را اجرا کنید. فایل‌های بسته را در ریشهٔ ریپو باز کنید.
+برای بازسازی، از ریشهٔ مخزن با uv محیطی خارج از مسیر اسکن بسازید. پس از تغییرات، تفاوت فایل‌های تولیدشده را پیش از ثبت کنترل کنید.
 
 ```bash
-# uv venv /workspace/.g
-# uv pip install --python /workspace/.g/bin/python graphifyy==0.9.132
-source /workspace/.g/bin/activate
+uv venv ../rg-graphify
+uv pip install --python ../rg-graphify/bin/python graphifyy==0.9.132
+source ../rg-graphify/bin/activate
 graphify update .
-python lookup.py --build
+python3 lookup.py --build
 graphify explain LogCompaction
 ```
 
@@ -57,4 +59,4 @@ graphify explain LogCompaction
 
 ## مرور متن کامل
 
-[گزارش شش مقاله](docs/research/snapshot-log-l2.fa.md) و [نقشهٔ روابط](docs/research/paper-map.md) به knowledge.json افزوده شده‌اند. برای نمونه `python lookup.py RapidStore` را اجرا کنید. graph.html فقط نمای ثابت کد است.
+[گزارش شش مقاله](docs/research/snapshot-log-l2.fa.md) و [نقشهٔ روابط](docs/research/paper-map.md) به knowledge.json افزوده شده‌اند. برای نمونه `python3 lookup.py RapidStore` را اجرا کنید. graph.html فقط نمای ثابت کد است.
