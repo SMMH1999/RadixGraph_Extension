@@ -23,3 +23,7 @@ workload_*_log.txt
 results*
 memory_log.txt
 figures
+# Local Graphify state
+/graphify-out/cache/
+/graphify-out/.graphify*
+/graphify-out/manifest.json
