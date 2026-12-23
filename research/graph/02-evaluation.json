@@ -1,0 +1,5 @@
+{"nodes":[
+{"id":"eval_light","label":"Light benchmark","source_file":"benchmarks/light/main.cpp","source_location":"main"},
+{"id":"eval_oracle","label":"Latest-state oracle","source_file":"benchmarks/light/main.cpp","source_location":"read"},
+{"id":"eval_pairs","label":"Paired medians","source_file":"benchmarks/light/run.py","source_location":"summary.csv"}],
+"edges":[["eval_light","compares","impl_repeat"],["eval_light","checks","eval_oracle"],["eval_pairs","summarizes","eval_light"],["trial_Revisiting","inspired","eval_pairs"]]}

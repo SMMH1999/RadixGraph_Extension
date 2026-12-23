@@ -209,3 +209,8 @@ if(RG_REPEAT_EXPERIMENT)
     target_link_libraries(RG PUBLIC TBB::tbb OpenMP::OpenMP_CXX Threads::Threads)
     target_compile_definitions(RG PUBLIC RG_REPEAT_EXPERIMENT)
 endif()
+
+if(RG_REPEAT_EXPERIMENT)
+    add_executable(repeat_light benchmarks/light/main.cpp)
+    target_link_libraries(repeat_light PRIVATE RG)
+endif()
