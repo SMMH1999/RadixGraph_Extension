@@ -50,4 +50,3 @@
   - Which 2025 and 2026 in-memory dynamic graph data structures improve adjacency updates and neighbor scans compared to RadixGraph, LiveGraph or Teseo?
 - Crossref با query.title از ۲۰۱۵ و جست‌وجوی مجدد از ۲۰۲۶، حداکثر ۷۰ رکورد برای هر عبارت. عبارت‌های اصلی شامل dynamic graph storage، graph storage concurrent graph updates، dynamic graph adjacency lists، log structured graph storage، dynamic graph data structure و graph storage بودند. جست‌وجوی تکمیلی نام سامانه‌ها از جمله LiveGraph انجام شد.
 - معیار ورود، وجود شواهدی دربارهٔ ذخیره یا تغییر یال، خواندن همسایگی، نسخه‌بندی یا سنجش همین هزینه‌ها بود. نسخه‌های تکراری یک سامانه یک بار آمده‌اند. مقالات صرفاً الگوریتمی، نمایه‌های جست‌وجوی برداری و رکوردهای فاقد شواهد چکیده کنار گذاشته شدند. خود RadixGraph در شمار ۱۰ اثر نیست.
-
