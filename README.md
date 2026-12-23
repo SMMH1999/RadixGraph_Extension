@@ -123,3 +123,5 @@ This project is licensed under the **Apache License 2.0** - see the [LICENSE](LI
 [Snapshot–Log literature screening (Persian)](docs/research/snapshot-log-l1.fa.md) · [Knowledge graph guide (Persian)](RESEARCH.fa.md)
 
 [Full-text review and replay (Persian)](docs/research/snapshot-log-l2.fa.md) · [Paper-to-code graph](docs/research/paper-map.md)
+
+[Repeat-Aware Snapshot–Log proposal and implementation roadmap (Persian)](docs/research/repeat-aware.fa.md)
