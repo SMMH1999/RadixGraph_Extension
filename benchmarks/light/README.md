@@ -15,7 +15,7 @@ sudo apt-get install -y cmake g++ make libtbb-dev python3 git
 bash benchmarks/light/run.sh
 ```
 
-خروجی محلی در پوشهٔ زمان‌دار زیر build/light است. برای [اجرای مستقیم در Colab](https://colab.research.google.com/github/SMMH1999/RadixGraph_Extension/blob/experiment/repeat-aware-light/benchmarks/light/light.ipynb) از CPU و اجرای تنها سلول استفاده کنید. نسخهٔ عمومی b31ed2c از GitHub دریافت می‌شود. خروجی موفق radix-light.zip و گزارش شکست radix-error.zip است. در صورت مسدود شدن دانلود، مسیر چاپ‌شده را در Files باز کنید. اجرای این نوت‌بوک هنوز تأیید نشده است.
+خروجی محلی در پوشهٔ زمان‌دار زیر build/light است. برای [اجرای مستقیم در Colab](https://colab.research.google.com/github/SMMH1999/RadixGraph_Extension/blob/experiment/repeat-aware-light/benchmarks/light/light.ipynb) از CPU و اجرای تنها سلول استفاده کنید. نسخهٔ عمومی b31ed2c از GitHub دریافت می‌شود. خروجی موفق radix-light.zip و گزارش شکست radix-error.zip است. در صورت مسدود شدن دانلود، مسیر چاپ‌شده را در Files باز کنید. [گزارش اجرا](../../docs/research/colab-pilot.fa.md)
 
 ## طرح آزمایش
 
@@ -40,4 +40,4 @@ Base همان مسیر عادی در ساخت آزمایشی است و فیلد�
 
 ## اصلاح اجرای Colab
 
-نسخهٔ 45c48c4 پیش از کامپایل در مرحلهٔ پیکربندی CMake متوقف شد. پرانتزهای پایان شرط آزمایش اصلاح شدند. نوت‌بوک جدید نسخهٔ اصلاح‌شده را دریافت می‌کند. اعتبارسنجی اجرای مجدد هنوز انجام نشده است.
+نسخهٔ 45c48c4 پیش از کامپایل در مرحلهٔ پیکربندی CMake متوقف شد. پرانتزهای پایان شرط آزمایش اصلاح شدند. نوت‌بوک جدید نسخهٔ اصلاح‌شده را دریافت می‌کند. اجرای مجدد تکمیل شد.
