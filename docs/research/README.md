@@ -1,6 +1,8 @@
 # دفتر پژوهش RadixGraph Extension
 
-[طرح و نقشهٔ راه](repeat-aware.fa.md) مرجع وضعیت مرحله‌هاست. نقطهٔ شروع آزمایش C++ نسخهٔ [9ceb76f](https://github.com/SMMH1999/RadixGraph_Extension/commit/9ceb76f) است. در این نسخه فقط بازپخش مدل پایتون تأیید شده است.
+[خانه](../../README.fa.md) · [مدل و داده‌ها](../../research/README.md) · [مرجع پیاده‌سازی](../cpp-baseline.md)
+
+[طرح و نقشهٔ راه](repeat-aware.fa.md) مرجع وضعیت مرحله‌هاست. نسخهٔ مرجع برای مقایسهٔ کد C++ همان [9ceb76f](https://github.com/SMMH1999/RadixGraph_Extension/commit/9ceb76f) است. در این نسخه فقط بازپخش مدل پایتون تأیید شده است.
 
 | سابقه | نتیجه | مستندات |
 |---|---|---|
@@ -8,6 +10,7 @@
 | [ورود مقاله‌ها](https://github.com/SMMH1999/RadixGraph_Extension/commit/6e53205) | تکمیل مجموعهٔ شش PDF | [منابع](../../articles) |
 | [PR 2](https://github.com/SMMH1999/RadixGraph_Extension/pull/2) · 84c063f | مرور متن کامل و مقایسهٔ سیاست‌های ثابت | [گزارش](snapshot-log-l2.fa.md)، [نقشهٔ روابط](paper-map.md) و [داده‌ها](../../research/replay.csv) |
 | [PR 3](https://github.com/SMMH1999/RadixGraph_Extension/pull/3) · 9ceb76f | تعریف پرسش، فرضیهٔ رقیب و معیارهای پذیرش | [طرح](repeat-aware.fa.md) و [آزمون بازپخش](../../research/check_baseline.py) |
+| [PR 4](https://github.com/SMMH1999/RadixGraph_Extension/pull/4) · b42136a | آماده‌سازی شاخهٔ آزمایش و ثبت معیارهای گزارش | [قالب PR](../../.github/pull_request_template.md) |
 
 ## شروع مرحلهٔ اول در experiment/baseline
 

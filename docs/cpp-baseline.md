@@ -1,0 +1,108 @@
+# RadixGraph C++ reference
+
+[Build and run the example](../README.md#build-the-c-baseline) · [Header](../src/radixgraph.h) · [Examples](../examples)
+
+The commands describe the original RadixGraph implementation. The repeat-aware policy is still a research proposal.
+
+## APIs
+See example usages in the ``examples`` directory. See full APIs with comments from ``src/radixgraph.h``. The ``Vertex`` and ``WeightedEdge`` classes are defined in ``src/utils.h``.
+
+RadixGraph API list:
+- ``bool InsertEdge(NodeID src, NodeID des, float weight);``
+- ``bool UpdateEdge(NodeID src, NodeID des, float weight);``
+- ``bool DeleteEdge(NodeID src, NodeID des);``
+- ``bool GetNeighbours(NodeID src, std::vector<WeightedEdge> &neighbours, int timestamp=2147483647);``
+- ``bool GetNeighbours(Vertex* src, std::vector<WeightedEdge> &neighbours, int timestamp=2147483647);``
+- ``bool GetNeighboursByOffset(int src, std::vector<WeightedEdge> &neighbours, int timestamp=2147483647);``
+- ``void CreateSnapshots(bool sort_neighbours=false, bool make_dense=false);``
+- ``int GetGlobalTimestamp();``
+- ``void SetNumThreads(int nth=64);``
+- ``int GetInternalID(NodeID id);``
+- ``NodeID GetExternalID(int offset);``
+- ``NodeID GetExternalID(WeightedEdge& e);``
+- ``int GetNumVertices();``
+- ``void SetExpandRate(double ratio);``
+
+To fully exploit the performance of RadixGraph and ensure correctness, do take care of following things that may affect the efficiency and space:
+- **Concurrent reads and writes:** by default it is disabled. To support concurrent workloads of RadixGraph where reads and writes are executed concurrently, you can: (1) set ``global_info.is_mixed_workloads = true`` before initiating RadixGraph; (2) pause all current workloads, set ``global_info.is_mixed_workloads = true`` and execute ``CreateSnapshots()`` in RadixGraph, after which you can resume workloads. This will enable MVCC components, like creating timestamps and multi-versioned arrays. Measure the memory and read overhead for your workload.
+- **Read-heavy workloads:** if the next workloads are read-heavy, it is suggested to run ``CreateSnapshots()`` of RadixGraph before executing the workload. This will merge all log segments into their snapshot segments and improve read efficiency. This process is exclusive, i.e., reads and writes should be paused during the process.
+- **Maximum number of threads:** the default maximum number of threads is 64; to change this, use ``SetNumThreads()`` function or initialize the RadixGraph with an appropriate ``_num_threads`` parameter. The ``SetNumThreads()`` function is also exclusive.
+
+## Test modules
+
+Build all targets with `cmake --build build --parallel 2` from the repository root. Run the commands below from `build/`. For plotting, use `python3 ../plot_workload_log.py` or `python3 ../plot_memory_log.py` from that directory. The SORT optimizer and alternative index instructions assume the repository root.
+Test modules contain ``test_radixgraph``, ``test_gapbs``, ``test_analytics``, ``test_batch_updates``, ``test_trie``, ``test_trie_workload``, ``test_transform_continuous``, and ``test_vertex_index``. They are mainly used for testing correctness and case studies for RadixGraph and SORT. For comparison with other systems and experiments on real-world graphs, please refer to [GFE Driver for RadixGraph](https://github.com/ForwardStar/gfe_driver).
+
+``test_radixgraph`` randomly generates a graph of n vertices, m edges and the vertex ids are within [0, u-1]. It will output the efficiency of RadixGraph on this randomly generated graph. You can also test RadixGraph with your dataset by ``./test_radixgraph <edge_file>``, where ``edge_file`` is a text file containing edges in the format of ``src des weight`` in each line.
+
+``test_gapbs`` randomly generates a graph and tests RadixGraph with graph algorithms in [GAP Benchmark Suite](https://github.com/sbeamer/gapbs). Similarly, you can also test RadixGraph with your dataset by ``./test_gapbs <edge_file>``.
+
+``test_analytics`` is a more comprehensive test module for graph analytics, including both GAPBS algorithms and multi-hop queries. Run `./test_analytics <edge_file>`. It reads the first two unsigned integer columns, ignores weights and skips lines starting with `#`.
+
+``test_batch_updates`` reads in a data file by ``./test_batch_updates <edge_file>`` and inserts edges into RadixGraph to construct the graph. Then it performs updates with different batch sizes to evaluate the efficiencies for different batches.
+
+``test_trie`` randomly generates n vertex ids and inserts them into your customized Trie. It will output the efficiency and space consumption of your Trie on this vertex set and compare it with SORT.
+
+``test_trie_workload`` evaluates memory footprints of SORT and vEB tree under different workloads. It will also output the log file ``workload_<workload_type>_log.txt`` that records the memory footprints during the insertion process. You can plot the footprints by running ``python3 ../plot_workload_log.py``. Figures will be saved in ``figures/workload_log.pdf``.
+
+``test_transform_continuous`` randomly generates 10^7 vertex ids within [0, 2^32-1] and tests time costs of transforming SORT when inserting these 10^7 vertex ids. It will also record the memory footprint of SORT during the insertion and transformation process into ``memory_log.txt``. You can plot the footprint by running ``python3 ../plot_memory_log.py``. Figures will be saved in ``figures/memory_log.pdf``.
+
+``test_vertex_index`` randomly generates n vertex ids and inserts them into SORT and ART. It will output the efficiency and space consumption of different vertex indexes.
+
+## Alternative vertex indexes
+If you do not want to use SORT as the vertex index, you can use RadixGraph with the **adaptive radix tree (ART)** or **vertex array**.
+
+ART is implemented by [unodb](https://github.com/laurynas-biveinis/unodb?tab=readme-ov-file). Clone the project into the repository root:
+```sh
+git clone https://github.com/laurynas-biveinis/unodb.git
+cd unodb
+git submodule update --init --recursive
+cd ..
+```
+
+Then reconfigure RadixGraph with CMake:
+```sh
+cmake -S . -B build/art -DSTATS=OFF
+```
+
+and set in ``radixgraph.h``:
+```cpp
+#define USE_SORT 0
+#define USE_ART 1
+```
+
+Build with `cmake --build build/art --parallel 2` after changing the macros. Note: ART has its own thread management system through ``unodb::qsbr_thread``. It is user's responsibility to create and manage threads when using ART as the vertex index in RadixGraph.
+
+To use vertex array, set both ``USE_SORT`` and ``USE_ART`` as 0:
+```cpp
+#define USE_SORT 0
+#define USE_ART 0
+```
+
+RadixGraph will use vertex array as the default vertex index.
+
+Note that the APIs for initializing RadixGraph are different between SORT, ART and vertex array. For SORT, you need to provide the number of vertices to be stored and bit-length of these vertex IDs. For ART, no additional information is required. For vertex array, there is a ``_max_vertex_id=MAX_VERTEX_ID`` parameter upon initialization and RadixGraph pre-allocates a vertex array of size ``_max_vertex_id+1``. The default ``MAX_VERTEX_ID`` is 50000000, you can change it in ``src/radixgraph.h``. Alternatively, reset the vertex array size using the RadixGraph API ``void SetMaximumID(int max_id=MAX_VERTEX_ID);``. Note that vertex array is only suitable for dense graphs with small ID ranges.
+
+## SORT related
+SORT (Space-Optimized Radix Tree) is a space-optimized radix tree which serves as the vertex index in RadixGraph. The optimal radix tree structure is found via dynamic programming. If you are interested in SORT, refer to ``src/sort.h`` for full APIs. You are welcome to integrate the SORT data structure into your own project, and we see great potentials of SORT in other applications (e.g., key-value stores, document indexing, etc.).
+
+A standalone dynamic programming optimizer is also included in ``optimizer.cpp``. You can compile it by:
+```sh
+g++ optimizer.cpp -o optimizer -std=c++11 -O3
+```
+
+Then run ``./optimizer -h`` for help information.
+
+## Build notes for a custom oneTBB prefix
+
+For a Linux installation with headers in `include/`, libraries in `lib/` and a TBB CMake package under the same prefix, export these paths before running the build and example commands. Replace the first path with your installation.
+
+```sh
+export TBB_ROOT=/path/to/oneTBB
+export CMAKE_PREFIX_PATH="$TBB_ROOT${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+export CPLUS_INCLUDE_PATH="$TBB_ROOT/include${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
+export LIBRARY_PATH="$TBB_ROOT/lib${LIBRARY_PATH:+:$LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$TBB_ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+CMake can locate the TBB package even when the static library target cannot find `tbb/concurrent_vector.h`. The compiler include path above handles that case. Link your own C++20 program with `-Isrc -Lbuild -lRG -fopenmp -ltbb` after the source file. Use nonzero weights because the log treats zero as a deletion marker.
