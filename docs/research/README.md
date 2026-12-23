@@ -34,3 +34,5 @@ python3 lookup.py GetNeighbours
 دو شاخه به ترتیب feature/repeat-aware-log و experiment/repeat-aware-light هستند. شاخهٔ دوم تغییرات اولی را هم دارد. [نتیجهٔ Colab](colab-pilot.fa.md) معیار پذیرش را برآورده نکرد. گراف دانش با لایه‌های [پیاده‌سازی، ارزیابی و مقایسه](../../research/graph) هنگام فراخوانی lookup.py تکمیل می‌شود.
 
 [نتایج تشخیص هزینهٔ نوشتن و اولویت‌های نسخهٔ دوم](diagnosis.fa.md)
+
+[گزارش نهایی ارزیابی نسخهٔ دوم (PDF)](RadixGraph-V2-fa.pdf) · [داده‌های پشتیبان](../../research/v2-colab)
