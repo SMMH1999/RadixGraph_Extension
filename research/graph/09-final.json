@@ -1,0 +1,1 @@
+{"nodes":[{"id":"v2_report","label":"V2 final report","source_file":"docs/research/RadixGraph-V2-fa.pdf","source_location":"pp.1-3"}],"edges":[["v2_report","reports","v2_eval"],["v2_report","evaluates","v2_fold"]]}
