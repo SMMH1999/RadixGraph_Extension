@@ -6,8 +6,9 @@
 
 // Experimental build only. One caller, latest-state queries, valid edge operations.
 struct RepeatPolicy {
-    enum Mode { Base, Fixed, Rate, Adaptive, Detect };
+    enum Mode { Base, Fixed, Rate, Adaptive, Detect, Early, Fused, Combined, Reverse };
     Mode mode = Base;
+    std::uint64_t exits=0, reuses=0;
     int window = 64;
     bool instrument = false;
     using Clock = std::chrono::steady_clock;
@@ -46,6 +47,37 @@ struct RepeatPolicy {
             for (int i = start; i < end; ++i) bits.clear_bit(e[i].idx);
             return unique;
         };
+        int cached = -1;
+        if (mode == Reverse || mode == Early || mode == Fused || mode == Combined) {
+            const bool early = mode == Early || mode == Combined;
+            const bool fuse = mode == Fused || mode == Combined;
+            int first = end, unique = 0;
+            auto extend = [&](int lower, bool cutoff) {
+                while (first > lower) {
+                    const int key = e[--first].idx;
+                    if (!bits.get_bit(key)) {
+                        bits.set_bit(key);
+                        ++unique;
+                        // Both thresholds are now decided, including hysteresis.
+                        if (cutoff && 4 * unique > 3 * window) break;
+                    }
+                }
+            };
+            extend(end - window, early);
+            if (instrument && first > end-window) ++exits;
+            if (2 * unique <= window && read) a.fold_enabled = true;
+            a.cold_windows = 4 * unique > 3 * window ? std::min(2, a.cold_windows+1) : 0;
+            if (a.cold_windows == 2) a.fold_enabled = false;
+            const bool candidate = read && a.fold_enabled && end-base <= 4*window;
+            if (candidate && fuse) {
+                // Resume even an interrupted suffix before using the exact count.
+                extend(base, false);
+                cached = unique;
+                if (instrument) ++reuses;
+            }
+            for (int i=first; i<end; ++i) bits.clear_bit(e[i].idx);
+            if (!candidate) return;
+        }
         if (mode == Adaptive || mode == Detect) {
             auto begin = tick();
             const int repeats = window - distinct(end - window);
@@ -59,7 +91,7 @@ struct RepeatPolicy {
         // Bound work per closed window and keep the summary inside the log.
         if (end - base > 4 * window) return;
         auto guard_start = tick();
-        const int keep = distinct(base);
+        const int keep = cached >= 0 ? cached : distinct(base);
         finish(guard_start, guard_ns);
         if (keep == end - base || keep > (a.cap.load() - base) / 4) return;
 
