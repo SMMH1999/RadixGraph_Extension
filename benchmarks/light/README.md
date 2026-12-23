@@ -15,7 +15,7 @@ sudo apt-get install -y cmake g++ make libtbb-dev python3 git
 bash benchmarks/light/run.sh
 ```
 
-خروجی در پوشهٔ زمان‌دار زیر build/light است. برای ارسال هر سه فایل، مسیر آخر چاپ‌شده را باز کنید. اگر آزمایش متوقف شد خطا و شناسهٔ حالت را نگه دارید. اگر نمی‌خواهید روی لپ‌تاپ بسته نصب کنید، [نوت‌بوک](light.ipynb) را در Colab با CPU باز کنید. ZIP همین شاخه را از GitHub با Code → Download ZIP دریافت و در سلول اول بارگذاری کنید. کد خصوصی به فضای اجرای Google منتقل خواهد شد. نیازی به اشتراک‌گذاری عمومی یا درج توکن نیست.
+خروجی محلی در پوشهٔ زمان‌دار زیر build/light است. برای [اجرای مستقیم در Colab](https://colab.research.google.com/github/SMMH1999/RadixGraph_Extension/blob/experiment/repeat-aware-light/benchmarks/light/light.ipynb) از CPU و اجرای تنها سلول استفاده کنید. نسخهٔ عمومی 45c48c4 از GitHub دریافت می‌شود. خروجی موفق radix-light.zip و گزارش شکست radix-error.zip است. در صورت مسدود شدن دانلود، مسیر چاپ‌شده را در Files باز کنید. اجرای این نوت‌بوک هنوز تأیید نشده است.
 
 ## طرح آزمایش
 
