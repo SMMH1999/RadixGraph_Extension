@@ -6,10 +6,16 @@
 
 // Experimental build only. One caller, latest-state queries, valid edge operations.
 struct RepeatPolicy {
-    enum Mode { Base, Fixed, Rate, Adaptive };
+    enum Mode { Base, Fixed, Rate, Adaptive, Detect };
     Mode mode = Base;
     int window = 64;
     bool instrument = false;
+    using Clock = std::chrono::steady_clock;
+    std::uint64_t detection_ns=0, guard_ns=0, packing_ns=0, merge_ns=0;
+    Clock::time_point tick() const { return instrument ? Clock::now() : Clock::time_point{}; }
+    void finish(Clock::time_point start, std::uint64_t& total) {
+        if (instrument) total += std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-start).count();
+    }
     std::uint64_t folds = 0, removed = 0, merges = 0, outputs = 0, scanned = 0;
     void read(WeightedEdgeArray& a, int timestamp) {
         if (instrument) scanned += a.physical_size.load();
@@ -22,7 +28,7 @@ struct RepeatPolicy {
     void append(WeightedEdgeArray& a, int threads, SegmentedBitmap& bits) {
         if (mode == Base) return;
         if (threads != 1 || global_info.is_mixed_workloads || a.timestamp ||
-            (window != 64 && window != 256)) std::abort();
+            (window < 32 || window > 512 || (window & (window - 1)))) std::abort();
         if (++a.pending_changes < window) return;
         a.pending_changes = 0;
         const int end = a.physical_size.load(), base = a.snapshot_deg.load();
@@ -40,20 +46,25 @@ struct RepeatPolicy {
             for (int i = start; i < end; ++i) bits.clear_bit(e[i].idx);
             return unique;
         };
-        if (mode == Adaptive) {
+        if (mode == Adaptive || mode == Detect) {
+            auto begin = tick();
             const int repeats = window - distinct(end - window);
             if (2 * repeats >= window && read) a.fold_enabled = true;
             a.cold_windows = 4 * repeats < window ? std::min(2, a.cold_windows + 1) : 0;
             if (a.cold_windows == 2) a.fold_enabled = false;
-            if (!a.fold_enabled) return;
+            finish(begin, detection_ns);
+            if (mode == Detect || !a.fold_enabled) return;
         }
         if (mode != Fixed && !read) return;
         // Bound work per closed window and keep the summary inside the log.
         if (end - base > 4 * window) return;
+        auto guard_start = tick();
         const int keep = distinct(base);
+        finish(guard_start, guard_ns);
         if (keep == end - base || keep > (a.cap.load() - base) / 4) return;
 
         // Pack winners right-to-left, retaining tombstones and winner order.
+        auto pack_start = tick();
         int dst = end;
         for (int i = end - 1; i >= base; --i) {
             const auto item = e[i];
@@ -65,6 +76,7 @@ struct RepeatPolicy {
         std::move(e + dst, e + end, e + base);
         a.size.store(base + keep);
         a.physical_size.store(base + keep);
+        finish(pack_start, packing_ns);
         if (instrument) {
             ++folds;
             removed += end - base - keep;

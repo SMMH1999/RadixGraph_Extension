@@ -18,10 +18,10 @@ int main(int argc, char** argv) {
     const int d = std::stoi(argv[1]), seed = std::stoi(argv[2]);
     const std::string load = argv[3], mode = argv[4], pass = argv[6];
     const int w = std::stoi(argv[5]);
-    check((d == 1024 || d == 4096) && (w == 64 || w == 256));
-    check(pass == "verify" || pass == "time");
+    check((d == 1024 || d == 4096) && (w == 32 || w == 64 || w == 128 || w == 256 || w == 512));
+    check(pass == "verify" || pass == "time" || pass == "profile");
     check(load=="hot" || load=="wide" || load=="phase" || load=="sparse_reads" || load=="cycle" || load=="toggle");
-    const bool verify = pass == "verify";
+    const bool verify = pass != "time";
     const NodeID root = 0;
     RadixGraph graph(d+1, d==1024 ? 11 : 13, 1, 8192);
     for (int j=1; j<=d; ++j) check(graph.InsertEdge(root,j,1));
@@ -33,7 +33,8 @@ int main(int argc, char** argv) {
     else if (mode=="fixed") p.mode = RepeatPolicy::Fixed;
     else if (mode=="rate") p.mode = RepeatPolicy::Rate;
     else if (mode=="short") graph.SetExpandRate(1.25);
-    else check(mode=="base");
+    else if (mode=="detect") p.mode = RepeatPolicy::Detect;
+    else check(mode=="base" || mode=="control");
 
     std::mt19937 rng(seed);
     std::vector<int> order(d);
@@ -97,6 +98,7 @@ int main(int argc, char** argv) {
         if (mode=="adaptive" && load=="wide") check(p.folds==0);
         std::cout << p.folds << ',' << p.removed << ',' << p.merges << ','
                   << p.outputs*sizeof(WeightedEdge) << ',' << p.scanned;
+        if (pass=="profile") std::cout << "," << p.detection_ns << "," << p.guard_ns << "," << p.packing_ns << "," << p.merge_ns;
         graph.CreateSnapshots();
         read();
     } else {

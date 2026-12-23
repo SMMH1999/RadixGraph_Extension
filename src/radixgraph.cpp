@@ -30,7 +30,13 @@ bool RadixGraph::Insert(Vertex* src, int des, float weight, int delta_deg) {
             auto deg = next->deg.load();
             deg = std::max(deg, 0); // Deleting non-existing edges may lead to negative degree (although this should not happen)
             auto new_array = new WeightedEdgeArray(deg * expand_rate + (next->size - next->cap + 1) + 8); // +(next->size -next->cap + 1) to avoid repititive expanding (especially the updates are intensive), +8 to avoid empty edge array
+            #ifdef RG_REPEAT_EXPERIMENT
+            auto merge_start = repeat.tick();
+            #endif
             new_array = LogCompaction(next, new_array);
+            #ifdef RG_REPEAT_EXPERIMENT
+            repeat.finish(merge_start, repeat.merge_ns);
+            #endif
             new_array->prev_arr = next;
             next->next_arr = new_array;
             src->next.store(new_array);

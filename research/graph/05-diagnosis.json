@@ -1,0 +1,1 @@
+{"nodes":[{"id":"diag_pilot","label":"Diagnosis CPU pilot","source_file":"benchmarks/diagnosis/README.md","source_location":"protocol"}],"edges":[["diag_pilot","investigates","pilot_b31"],["diag_pilot","profiles","impl_repeat"]]}
