@@ -116,3 +116,8 @@ Please refer to [RadixGraph_Exp](https://github.com/NTU-Siqiang-Group/RadixGraph
 
 # License
 This project is licensed under the **Apache License 2.0** - see the [LICENSE](LICENSE) file for details.
+
+
+## Research
+
+[Snapshot–Log literature screening (Persian)](docs/research/snapshot-log-l1.fa.md) · [Knowledge graph guide (Persian)](RESEARCH.fa.md)
