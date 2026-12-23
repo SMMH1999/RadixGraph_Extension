@@ -1,0 +1,25 @@
+# دفتر پژوهش RadixGraph Extension
+
+[طرح و نقشهٔ راه](repeat-aware.fa.md) مرجع وضعیت مرحله‌هاست. نقطهٔ شروع آزمایش C++ نسخهٔ [9ceb76f](https://github.com/SMMH1999/RadixGraph_Extension/commit/9ceb76f) است. در این نسخه فقط بازپخش مدل پایتون تأیید شده است.
+
+| سابقه | نتیجه | مستندات |
+|---|---|---|
+| [PR 1](https://github.com/SMMH1999/RadixGraph_Extension/pull/1) · 30354c4 | غربالگری ده اثر و ساخت گراف کد | [مرور اولیه](snapshot-log-l1.fa.md) و [راهنمای گراف](../../RESEARCH.fa.md) |
+| [ورود مقاله‌ها](https://github.com/SMMH1999/RadixGraph_Extension/commit/6e53205) | تکمیل مجموعهٔ شش PDF | [منابع](../../articles) |
+| [PR 2](https://github.com/SMMH1999/RadixGraph_Extension/pull/2) · 84c063f | مرور متن کامل و مقایسهٔ سیاست‌های ثابت | [گزارش](snapshot-log-l2.fa.md)، [نقشهٔ روابط](paper-map.md) و [داده‌ها](../../research/replay.csv) |
+| [PR 3](https://github.com/SMMH1999/RadixGraph_Extension/pull/3) · 9ceb76f | تعریف پرسش، فرضیهٔ رقیب و معیارهای پذیرش | [طرح](repeat-aware.fa.md) و [آزمون بازپخش](../../research/check_baseline.py) |
+
+## شروع مرحلهٔ اول در experiment/baseline
+
+پیش از تغییر سیاست ذخیره‌سازی، روی دو جریان با درجه و نرخ یکسان، توزیع مقصدها را تغییر دهید. نمونهٔ پرتکرار و پراکنده را با بذرهای مشترک اجرا کنید. دستورهای زیر از ریشهٔ مخزن، مدل قبلی و مسیرهای کد را بررسی می‌کنند.
+
+```bash
+python3 research/check_baseline.py
+python3 lookup.py LogCompaction
+python3 lookup.py GetNeighbours
+```
+
+- [ ] نسخهٔ کامپایلر، تنظیمات ساخت، سخت‌افزار، تعداد نخ، بذرها و شناسهٔ کامیت ثبت شوند.
+- [ ] خروجی همسایه‌ها و وزن‌ها با مرجع ترتیبی، از جمله پس از حذف و درج مجدد، مقایسه شود.
+- [ ] صدک ۹۹ تأخیر، توان نوشتن، اوج RSS، تعداد ادغام و بایت کپی با شمارنده‌های روشن و خاموش گزارش شوند.
+- [ ] دادهٔ خام و دستور بازتولید در PR ثبت و وضعیت نقشهٔ راه بر اساس نتیجه به‌روز شود.
