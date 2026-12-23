@@ -8,7 +8,7 @@ out.mkdir(parents=True, exist_ok=False)
 os.environ['OMP_NUM_THREADS'] = '1'
 cases = []
 for seed in range(5):
-    for load in ('hot','wide','cycle','phase','toggle'):
+    for load in ('hot','wide','cycle','phase','toggle','sparse_reads'):
         modes = [('base',64), ('short',64)] + [(m,w) for m in ('rate','fixed','adaptive') for w in (64,256)]
         random.Random(seed).shuffle(modes)
         cases.extend((1024,seed,load,m,w) for m,w in modes)
@@ -28,7 +28,7 @@ def version(*cmd):
 meta = dict(system=platform.platform(),cpu=
             next((s for s in Path('/proc/cpuinfo').read_text().splitlines() if s.startswith('model name')), 'unknown'),
             compiler=version('g++','--version'),commit=version('git','rev-parse','HEAD'),
-            threads=1,updates=4096,read_every=16)
+            threads=1,updates=4096,read_every=16,sparse_read_every=512)
 (out/'environment.json').write_text(json.dumps(meta,indent=2))
 verified = {case:run(case,'verify') for case in cases}
 print('Verified',len(verified),'cases. Timing separate processes.')

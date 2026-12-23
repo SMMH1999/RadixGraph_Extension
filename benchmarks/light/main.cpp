@@ -20,7 +20,7 @@ int main(int argc, char** argv) {
     const int w = std::stoi(argv[5]);
     check((d == 1024 || d == 4096) && (w == 64 || w == 256));
     check(pass == "verify" || pass == "time");
-    check(load=="hot" || load=="wide" || load=="phase" || load=="cycle" || load=="toggle");
+    check(load=="hot" || load=="wide" || load=="phase" || load=="sparse_reads" || load=="cycle" || load=="toggle");
     const bool verify = pass == "verify";
     const NodeID root = 0;
     RadixGraph graph(d+1, d==1024 ? 11 : 13, 1, 8192);
@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
     struct Change { int key, kind; float value; };
     std::vector<Change> trace;
     for (int i=0; i<4*d; ++i) {
-        bool hot = load=="hot" || (load=="phase" && (i<d || i>=3*d));
+        bool hot = load=="hot" || load=="sparse_reads" || (load=="phase" && (i<d || i>=3*d));
         int key = 1 + int(rng() % (hot ? d/64 : d));
         int kind = 0;
         if (load=="cycle") {
@@ -88,6 +88,7 @@ int main(int argc, char** argv) {
         }
         writes+=duration_cast<nanoseconds>(Timer::now()-start).count();
         if (verify) for (int j=i;j<i+16;++j) truth[trace[j].key]=trace[j].value;
+        if (load=="sparse_reads" && (i+16)%512!=0) continue;
         read();
     }
     if (verify) {

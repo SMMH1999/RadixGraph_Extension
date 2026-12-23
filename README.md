@@ -4,7 +4,7 @@
 
 Can a dynamic graph store read neighbors faster by combining repeated updates to the same destination? This project studies that question using [RadixGraph](https://github.com/ForwardStar/RadixGraph), an in-memory store for weighted graphs. Its SORT index locates vertices. Each vertex holds a snapshot of its neighbors and a log of recent changes.
 
-**Current stage:** the C++ implementation is the baseline. The proposed repeat-aware policy is being evaluated in a Python model. C++ latency, throughput and memory results for the proposed policy are still pending.
+**Experimental branch:** [Run the CPU pilot](benchmarks/light/README.md) or inspect the [implementation](docs/research/implementation.fa.md). The optional C++ policy awaits validation. The figures below come from the earlier Python model.
 
 ## Why destination repetition matters
 
