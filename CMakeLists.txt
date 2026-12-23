@@ -3,7 +3,7 @@ project(ForwardStar)
 option(RG_REPEAT_EXPERIMENT "Single-thread latest-state experiment" OFF)
 if(RG_REPEAT_EXPERIMENT)
     add_compile_definitions(RG_REPEAT_EXPERIMENT)
-endif
+endif()
 
 # ---------------------------
 # Basic C++ setup
