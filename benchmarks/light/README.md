@@ -15,7 +15,7 @@ sudo apt-get install -y cmake g++ make libtbb-dev python3 git
 bash benchmarks/light/run.sh
 ```
 
-خروجی محلی در پوشهٔ زمان‌دار زیر build/light است. برای [اجرای مستقیم در Colab](https://colab.research.google.com/github/SMMH1999/RadixGraph_Extension/blob/experiment/repeat-aware-light/benchmarks/light/light.ipynb) از CPU و اجرای تنها سلول استفاده کنید. نسخهٔ عمومی 45c48c4 از GitHub دریافت می‌شود. خروجی موفق radix-light.zip و گزارش شکست radix-error.zip است. در صورت مسدود شدن دانلود، مسیر چاپ‌شده را در Files باز کنید. اجرای این نوت‌بوک هنوز تأیید نشده است.
+خروجی محلی در پوشهٔ زمان‌دار زیر build/light است. برای [اجرای مستقیم در Colab](https://colab.research.google.com/github/SMMH1999/RadixGraph_Extension/blob/experiment/repeat-aware-light/benchmarks/light/light.ipynb) از CPU و اجرای تنها سلول استفاده کنید. نسخهٔ عمومی b31ed2c از GitHub دریافت می‌شود. خروجی موفق radix-light.zip و گزارش شکست radix-error.zip است. در صورت مسدود شدن دانلود، مسیر چاپ‌شده را در Files باز کنید. اجرای این نوت‌بوک هنوز تأیید نشده است.
 
 ## طرح آزمایش
 
@@ -37,3 +37,7 @@ Base همان مسیر عادی در ساخت آزمایشی است و فیلد�
 در summary.csv میانهٔ پنج تغییر درصدی جفت‌شده با مرجع هر سطر ثبت می‌شود. کاهش زمان و حافظه و افزایش توان مطلوب است. آستانه‌های [طرح](../../docs/research/repeat-aware.fa.md) برای غربالگری به کار می‌روند. برای نتیجه‌گیری دربارهٔ برتری سیاست، این نمونهٔ کوچک و بدون فاصلهٔ اطمینان کافی نیست. در sparse_reads فقط تعداد تجمیع و توان نوشتن را تفسیر کنید. در بارهایی که هر پنجره خواندن دارد، Rate و Fixed باید تصمیم یکسان بگیرند.
 
 [گزارش پیاده‌سازی](../../docs/research/implementation.fa.md) · [گراف آزمایش](../../research/graph/02-evaluation.json)
+
+## اصلاح اجرای Colab
+
+نسخهٔ 45c48c4 پیش از کامپایل در مرحلهٔ پیکربندی CMake متوقف شد. پرانتزهای پایان شرط آزمایش اصلاح شدند. نوت‌بوک جدید نسخهٔ اصلاح‌شده را دریافت می‌کند. اعتبارسنجی اجرای مجدد هنوز انجام نشده است.
